@@ -1,0 +1,15 @@
+using System;
+public class Demo
+{
+    public static void Main(string[] args)
+    {
+        int n = int.Parse(Console.ReadLine()), s = 0;
+        for (int i = 1; i <= n; i++)
+        {
+            if (i % 2 == 0) continue;
+            else if (i > 7) break;
+            s += i;
+        }
+        Console.WriteLine(s);
+    }
+}

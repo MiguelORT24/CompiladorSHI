@@ -1,0 +1,85 @@
+======================================================================
+REPORTE DE OPTIMIZACIÓN DE CÓDIGO INTERMEDIO (UNIDAD 3)
+======================================================================
+
+1. CÓDIGO FUENTE DE ENTRADA
+----------------------------------------------------------------------
+        int a = 5;
+        int b = 10;
+        int t1 = a + b;
+        int t2 = a + b;
+        int x;
+        if (t1 > 10) {
+            x = 1;
+        } else {
+            x = 0;
+        }
+        int y = x;
+        int z = 20 + 30;
+        int w = 100;
+        return y;
+        w = 200;
+
+
+2. CÓDIGO INTERMEDIO ANTES DE OPTIMIZAR (BEFORE)
+----------------------------------------------------------------------
+#1 (=, 5, , a)
+#2 (=, 10, , b)
+#3 (+, a, b, t1)
+#4 (=, t1, , t1)
+#5 (+, a, b, t2)
+#6 (=, t2, , t2)
+#7 (>, t1, 10, t3)
+#8 (ifFalse, t3, , L1)
+#9 (=, 1, , x)
+#10 (goto, , , L2)
+#11 (label, , , L1)
+#12 (=, 0, , x)
+#13 (label, , , L2)
+#14 (=, x, , y)
+#15 (+, 20, 30, t4)
+#16 (=, t4, , z)
+#17 (=, 100, , w)
+#18 (return, y, , )
+#19 (=, 200, , w)
+
+3. CÓDIGO INTERMEDIO OPTIMIZADO (AFTER)
+----------------------------------------------------------------------
+#8 (=, 1, , x)
+#9 (=, 1, , y)
+#11 (return, 1, , )
+
+4. BITÁCORA DE TRANSFORMACIONES / PASOS
+----------------------------------------------------------------------
+Trans # | Bloque Básico | Técnica Aplicada | Código Original | Código Optimizado | Justificación
+1 | B4 | Eliminación de código inalcanzable | #19 (=, 200, , w) | eliminada | Está después de un retorno o salto sin flujo de caída.
+2 | B1 | Propagación de constantes | #3 (+, a, b, t1) | #3 (+, 5, 10, t1) | Se sustituyó una variable por un literal conocido.
+3 | B1 | Propagación de constantes | #5 (+, a, b, t2) | #5 (+, 5, 10, t2) | Se sustituyó una variable por un literal conocido.
+4 | B1 | Plegado de constantes | #3 (+, 5, 10, t1) | #3 (=, 15, , t1) | La operación se evaluó en tiempo de compilación.
+5 | B1 | Plegado de constantes | #5 (+, 5, 10, t2) | #5 (=, 15, , t2) | La operación se evaluó en tiempo de compilación.
+6 | B3 | Plegado de constantes | #15 (+, 20, 30, t4) | #15 (=, 50, , t4) | La operación se evaluó en tiempo de compilación.
+7 | B3 | Eliminación estricta de variables no usadas | #17 (=, 100, , w) | eliminada | La variable no se lee después ni participa en una salida.
+8 | B3 | Eliminación estricta de variables no usadas | #16 (=, t4, , z) | eliminada | La variable no se lee después ni participa en una salida.
+9 | B1 | Propagación de constantes | #4 (=, t1, , t1) | #4 (=, 15, , t1) | Se sustituyó una variable por un literal conocido.
+10 | B1 | Propagación de constantes | #6 (=, t2, , t2) | #6 (=, 15, , t2) | Se sustituyó una variable por un literal conocido.
+11 | B1 | Propagación de constantes | #7 (>, t1, 10, t3) | #7 (>, 15, 10, t3) | Se sustituyó una variable por un literal conocido.
+12 | B1 | Plegado de constantes | #7 (>, 15, 10, t3) | #7 (=, true, , t3) | La operación se evaluó en tiempo de compilación.
+13 | B1 | Propagación de constantes | #8 (ifFalse, t3, , L1) | #8 (ifFalse, true, , L1) | Se sustituyó una variable por un literal conocido.
+14 | B1 | Eliminación de salto constante | #8 (ifFalse, true, , L1) | eliminada | La condición constante permite continuar sin salto.
+15 | B3 | Eliminación de código inalcanzable | #11 (label, , , L1) | eliminada | Está después de un retorno o salto sin flujo de caída.
+16 | B3 | Eliminación de código inalcanzable | #12 (=, 0, , x) | eliminada | Está después de un retorno o salto sin flujo de caída.
+17 | B2 | Eliminación de salto redundante | #10 (goto, , , L2) | eliminada | El salto ya llega directamente a su etiqueta destino.
+18 | B2 | Propagación de constantes | #9 (=, x, , y) | #9 (=, 1, , y) | Se sustituyó una variable por un literal conocido.
+19 | B3 | Propagación de constantes | #11 (return, y, , ) | #11 (return, 1, , ) | Se sustituyó una variable por un literal conocido.
+
+5. TABLA DEL GRAFO DE FLUJO DE CONTROL (GFG)
+----------------------------------------------------------------------------------
+Bloque     | Instrucciones Comprendidas               | Predecesores    | Sucesores      
+----------------------------------------------------------------------------------
+B1         | #1 (=, 5, , a) ; #2 (=, 10, , b) ; #3 (+, a, b, t1) ; #4 (=, t1, , t1) ; #5 (+, a, b, t2) ; #6 (=, t2, , t2) ; #7 (>, t1, 10, t3) ; #8 (ifFalse, t3, , L1) | —               | B3, B2         
+B2         | #9 (=, 1, , x) ; #10 (goto, , , L2)      | B1              | B4             
+B3         | #11 (label, , , L1) ; #12 (=, 0, , x)    | B1              | B4             
+B4         | #13 (label, , , L2) ; #14 (=, x, , y) ; #15 (+, 20, 30, t4) ; #16 (=, t4, , z) ; #17 (=, 100, , w) ; #18 (return, y, , ) | B2, B3          | Exit           
+B5         | #19 (=, 200, , w)                        | —               | Exit           
+B1         | #8 (=, 1, , x) ; #9 (=, 1, , y) ; #11 (return, 1, , ) | —               | Exit           
+==================================================================================

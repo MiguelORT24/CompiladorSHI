@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Compilador.Core/Compilador.Core.csproj" />
+  <Project Path="src/Compilador.UI/Compilador.UI.csproj" />
+</Solution>

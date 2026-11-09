@@ -1,0 +1,6 @@
+Instrucción:
+int resultado = 4 * 2;
+
+Salida:
+#1 (*, 4, 2, t1)
+#2 (=, t1, , resultado)

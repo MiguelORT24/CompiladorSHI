@@ -1,0 +1,19 @@
+Instrucción:
+int x = 4;
+if (x > 2) {
+	x = x + 1;
+} else {
+	x = x - 1;
+}
+
+Salida:
+#1 (=, 4, , x)
+#2 (>, x, 2, t1)
+#3 (IF_FALSE, t1, , L1)
+#4 (+, x, 1, t2)
+#5 (=, t2, , x)
+#6 (GOTO, , , L2)
+#7 (LABEL, , , L1)
+#8 (-, x, 1, t3)
+#9 (=, t3, , x)
+#10 (LABEL, , , L2)
