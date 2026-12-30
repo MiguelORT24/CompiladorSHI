@@ -2,10 +2,11 @@
 ; Valor | Tipo variable/temporal | Registros | Memoria
 ; a | variable | - | Si
 ; b | variable | - | Si
-; c | variable | - | Si
-; suma | variable | - | Si
-; t1 | temporal | AX | No
-; t2 | temporal | BX | No
+; k | variable | - | Si
+; sin_uso | variable | - | Si
+; t2 | temporal | AX | Si
+; x | variable | BX | Si
+; y | variable | - | Si
 .MODEL SMALL
 .386
 .STACK 100h
@@ -15,11 +16,13 @@ msg_div DB 'Error: division entre cero$'
 in_buf DB 7, 0, 7 DUP(0)
 v_a DW 0
 v_b DW 0
-v_c DW 0
-v_suma DW 0
+v_k DW 0
+v_sin_uso DW 0
+v_x DW 0
+v_y DW 0
 msg_in_a DB 'Ingrese a: $'
 msg_in_b DB 'Ingrese b: $'
-msg_in_c DB 'Ingrese c: $'
+t2 DW 0
 .CODE
 main PROC
     mov ax,@data
@@ -32,19 +35,26 @@ main PROC
     mov dx,OFFSET msg_in_b
     call read_int
     mov [v_b],AX
-; #3 (READ, , , c)
-    mov dx,OFFSET msg_in_c
-    call read_int
-    mov [v_c],AX
-; #4 (+, a, b, t1)
+; #5 (+, a, b, t2)
     mov ax,[v_a]
     add AX,[v_b]
-; #5 (+, t1, c, t2)
+; #6 (=, t2, , x)
     mov bx,AX
-    add BX,[v_c]
-; #7 (PRINT, t2, , )
-    mov ax,BX
+    mov [v_x],BX
+; #10 (PRINT, t2, , )
+    push ax
     call print_int
+    pop ax
+; #12 (PRINT, 10, , )
+    push ax
+    mov ax,10
+    call print_int
+    pop ax
+; #13 (RETURN, t2, , )
+    mov [t2],ax
+    mov ax,[t2]
+    call print_result
+    jmp _U4_EXIT
 _U4_EXIT:
     mov ax,4C00h
     int 21h

@@ -5,49 +5,79 @@ Compilador de Lenguaje Estructurado
 
 1. CÓDIGO FUENTE DE ENTRADA
 --------------------------------------------------------------------------------
-int a = ReadLine();
-int b = ReadLine();
-int c = ReadLine();
-int suma = a + b + c;
-print(suma);
+int a = ReadLine();int b = ReadLine();int k = 2 + 3;int x = a + b;int y = a + b;int sin_uso = 7;if (k > 3) { print(x); } else { print(y); }print(k * 2);return x;
+
 
 2. RESUMEN LÉXICO / SINTÁCTICO / SEMÁNTICO
 --------------------------------------------------------------------------------
-Tokens (sin EOF): 35
+Tokens (sin EOF): 71
 Errores léxicos:  0
-IR antes de optimización: 7 instrucciones
-IR optimizado:            6 instrucciones
+IR antes de optimización: 19 instrucciones
+IR optimizado:            7 instrucciones
 
 3. CÓDIGO INTERMEDIO ANTES DE OPTIMIZAR (BEFORE)
 --------------------------------------------------------------------------------
 #1 (READ, , , a)
 #2 (READ, , , b)
-#3 (READ, , , c)
-#4 (+, a, b, t1)
-#5 (+, t1, c, t2)
-#6 (=, t2, , suma)
-#7 (PRINT, suma, , )
+#3 (+, 2, 3, t1)
+#4 (=, t1, , k)
+#5 (+, a, b, t2)
+#6 (=, t2, , x)
+#7 (+, a, b, t3)
+#8 (=, t3, , y)
+#9 (=, 7, , sin_uso)
+#10 (>, k, 3, t4)
+#11 (IF_FALSE, t4, , L1)
+#12 (PRINT, x, , )
+#13 (GOTO, , , L2)
+#14 (LABEL, , , L1)
+#15 (PRINT, y, , )
+#16 (LABEL, , , L2)
+#17 (*, k, 2, t5)
+#18 (PRINT, t5, , )
+#19 (RETURN, x, , )
 
 4. CÓDIGO INTERMEDIO OPTIMIZADO (AFTER)
 --------------------------------------------------------------------------------
 #1 (READ, , , a)
 #2 (READ, , , b)
-#3 (READ, , , c)
-#4 (+, a, b, t1)
-#5 (+, t1, c, t2)
-#7 (PRINT, t2, , )
+#5 (+, a, b, t2)
+#6 (=, t2, , x)
+#10 (PRINT, t2, , )
+#12 (PRINT, 10, , )
+#13 (RETURN, t2, , )
 
 5. BITÁCORA DE TRANSFORMACIONES / PASOS
 --------------------------------------------------------------------------------
 Trans # | Bloque Básico | Técnica Aplicada | Código Original | Código Optimizado | Justificación
-1 | B1 | Propagación de constantes | #7 (PRINT, suma, , ) | #7 (PRINT, t2, , ) | Se sustituyó una variable por un literal conocido.
+1 | B1 | Propagación de constantes | #10 (>, k, 3, t4) | #10 (>, t1, 3, t4) | Se sustituyó una variable por un literal conocido.
+2 | B1 | Eliminación de subexpresiones comunes | #7 (+, a, b, t3) | #7 (=, t2, , t3) | Se reutilizó el resultado de una expresión equivalente del mismo bloque.
+3 | B1 | Plegado de constantes | #3 (+, 2, 3, t1) | #3 (=, 5, , t1) | La operación se evaluó en tiempo de compilación.
+4 | B1 | Eliminación estricta de variables no usadas | #9 (=, 7, , sin_uso) | eliminada | La variable no se lee después ni participa en una salida.
+5 | B1 | Propagación de constantes | #4 (=, t1, , k) | #4 (=, 5, , k) | Se sustituyó una variable por un literal conocido.
+6 | B1 | Propagación de constantes | #8 (=, t3, , y) | #8 (=, t2, , y) | Se sustituyó una variable por un literal conocido.
+7 | B1 | Propagación de constantes | #9 (>, t1, 3, t4) | #9 (>, 5, 3, t4) | Se sustituyó una variable por un literal conocido.
+8 | B1 | Plegado de constantes | #9 (>, 5, 3, t4) | #9 (=, true, , t4) | La operación se evaluó en tiempo de compilación.
+9 | B1 | Propagación de constantes | #10 (IF_FALSE, t4, , L1) | #10 (IF_FALSE, true, , L1) | Se sustituyó una variable por un literal conocido.
+10 | B1 | Eliminación de salto constante | #10 (IF_FALSE, true, , L1) | eliminada | La condición constante permite continuar sin salto.
+11 | B2 | Eliminación de código inalcanzable | #13 (LABEL, , , L1) | eliminada | Está después de un retorno o salto sin flujo de caída.
+12 | B3 | Eliminación de código inalcanzable | #14 (PRINT, y, , ) | eliminada | Está después de un retorno o salto sin flujo de caída.
+13 | B2 | Eliminación de salto redundante | #12 (GOTO, , , L2) | eliminada | El salto ya llega directamente a su etiqueta destino.
+14 | B1 | Propagación de constantes | #10 (PRINT, x, , ) | #10 (PRINT, t2, , ) | Se sustituyó una variable por un literal conocido.
+15 | B1 | Propagación de constantes | #11 (*, k, 2, t5) | #11 (*, 5, 2, t5) | Se sustituyó una variable por un literal conocido.
+16 | B2 | Propagación de constantes | #13 (RETURN, x, , ) | #13 (RETURN, t2, , ) | Se sustituyó una variable por un literal conocido.
+17 | B1 | Plegado de constantes | #11 (*, 5, 2, t5) | #11 (=, 10, , t5) | La operación se evaluó en tiempo de compilación.
+18 | B2 | Propagación de constantes | #12 (PRINT, t5, , ) | #12 (PRINT, 10, , ) | Se sustituyó una variable por un literal conocido.
 
 6. TABLA DEL GRAFO DE FLUJO DE CONTROL (GFG / CFG)
 ----------------------------------------------------------------------------------
 Bloque     | Instrucciones Comprendidas               | Predecesores    | Sucesores      
 ----------------------------------------------------------------------------------
-B1         | #1 (READ, , , a) ; #2 (READ, , , b) ; #3 (READ, , , c) ; #4 (+, a, b, t1) ; #5 (+, t1, c, t2) ; #6 (=, t2, , suma) ; #7 (PRINT, suma, , ) | —               | Exit           
-B1         | #1 (READ, , , a) ; #2 (READ, , , b) ; #3 (READ, , , c) ; #4 (+, a, b, t1) ; #5 (+, t1, c, t2) ; #7 (PRINT, t2, , ) | —               | Exit           
+B1         | #1 (READ, , , a) ; #2 (READ, , , b) ; #3 (+, 2, 3, t1) ; #4 (=, t1, , k) ; #5 (+, a, b, t2) ; #6 (=, t2, , x) ; #7 (+, a, b, t3) ; #8 (=, t3, , y) ; #9 (=, 7, , sin_uso) ; #10 (>, k, 3, t4) ; #11 (IF_FALSE, t4, , L1) | —               | B3, B2         
+B2         | #12 (PRINT, x, , ) ; #13 (GOTO, , , L2)  | B1              | B4             
+B3         | #14 (LABEL, , , L1) ; #15 (PRINT, y, , ) | B1              | B4             
+B4         | #16 (LABEL, , , L2) ; #17 (*, k, 2, t5) ; #18 (PRINT, t5, , ) ; #19 (RETURN, x, , ) | B2, B3          | Exit           
+B1         | #1 (READ, , , a) ; #2 (READ, , , b) ; #5 (+, a, b, t2) ; #6 (=, t2, , x) ; #10 (PRINT, t2, , ) ; #12 (PRINT, 10, , ) ; #13 (RETURN, t2, , ) | —               | Exit           
 
 7. TABLA DE ASIGNACIÓN DE REGISTROS
 --------------------------------------------------------------------------------
@@ -55,10 +85,11 @@ Símbolo / Variable   | Registro Asignado
 ---------------------------------------------
 a                    | variable | registros: - | en memoria: Si
 b                    | variable | registros: - | en memoria: Si
-c                    | variable | registros: - | en memoria: Si
-suma                 | variable | registros: - | en memoria: Si
-t1                   | temporal | registros: AX | en memoria: No
-t2                   | temporal | registros: BX | en memoria: No
+k                    | variable | registros: - | en memoria: Si
+sin_uso              | variable | registros: - | en memoria: Si
+t2                   | temporal | registros: AX | en memoria: Si
+x                    | variable | registros: BX | en memoria: Si
+y                    | variable | registros: - | en memoria: Si
 
 8. CÓDIGO OBJETO GENERADO (.ASM)
 --------------------------------------------------------------------------------
@@ -66,10 +97,11 @@ t2                   | temporal | registros: BX | en memoria: No
 ; Valor | Tipo variable/temporal | Registros | Memoria
 ; a | variable | - | Si
 ; b | variable | - | Si
-; c | variable | - | Si
-; suma | variable | - | Si
-; t1 | temporal | AX | No
-; t2 | temporal | BX | No
+; k | variable | - | Si
+; sin_uso | variable | - | Si
+; t2 | temporal | AX | Si
+; x | variable | BX | Si
+; y | variable | - | Si
 .MODEL SMALL
 .386
 .STACK 100h
@@ -79,11 +111,13 @@ msg_div DB 'Error: division entre cero$'
 in_buf DB 7, 0, 7 DUP(0)
 v_a DW 0
 v_b DW 0
-v_c DW 0
-v_suma DW 0
+v_k DW 0
+v_sin_uso DW 0
+v_x DW 0
+v_y DW 0
 msg_in_a DB 'Ingrese a: $'
 msg_in_b DB 'Ingrese b: $'
-msg_in_c DB 'Ingrese c: $'
+t2 DW 0
 .CODE
 main PROC
     mov ax,@data
@@ -96,19 +130,26 @@ main PROC
     mov dx,OFFSET msg_in_b
     call read_int
     mov [v_b],AX
-; #3 (READ, , , c)
-    mov dx,OFFSET msg_in_c
-    call read_int
-    mov [v_c],AX
-; #4 (+, a, b, t1)
+; #5 (+, a, b, t2)
     mov ax,[v_a]
     add AX,[v_b]
-; #5 (+, t1, c, t2)
+; #6 (=, t2, , x)
     mov bx,AX
-    add BX,[v_c]
-; #7 (PRINT, t2, , )
-    mov ax,BX
+    mov [v_x],BX
+; #10 (PRINT, t2, , )
+    push ax
     call print_int
+    pop ax
+; #12 (PRINT, 10, , )
+    push ax
+    mov ax,10
+    call print_int
+    pop ax
+; #13 (RETURN, t2, , )
+    mov [t2],ax
+    mov ax,[t2]
+    call print_result
+    jmp _U4_EXIT
 _U4_EXIT:
     mov ax,4C00h
     int 21h
@@ -231,11 +272,17 @@ END main
 
 9. ANÁLISIS DE RESULTADOS
 --------------------------------------------------------------------------------
-Instrucciones IR: 7 antes -> 6 después (1 menos, 14.3% de reducción).
-Bloques básicos / nodos del GFG: 1 originales, 1 optimizados.
-Transformaciones registradas en la bitácora: 1.
+Instrucciones IR: 19 antes -> 7 después (12 menos, 63.2% de reducción).
+Bloques básicos / nodos del GFG: 4 originales, 1 optimizados.
+Transformaciones registradas en la bitácora: 18.
 Técnicas aplicadas (veces):
-  - Propagación de constantes: 1
+  - Propagación de constantes: 9
+  - Plegado de constantes: 3
+  - Eliminación de código inalcanzable: 2
+  - Eliminación de subexpresiones comunes: 1
+  - Eliminación estricta de variables no usadas: 1
+  - Eliminación de salto constante: 1
+  - Eliminación de salto redundante: 1
 Beneficio: menos instrucciones y temporales, por lo que el código objeto usa menos registros, menos accesos a memoria y menos saltos.
 Aporte del GFG: el análisis por bloques básicos limita cada transformación a su bloque (o a los caminos válidos del grafo), de modo que no se propagan valores a través de saltos ni se eliminan asignaciones que otro bloque (p. ej. un ciclo) todavía necesita.
 Código objeto: se generó TASM de 16 bits (AX–DX, INT 21H) a partir del IR optimizado; la tabla de registros (sección 7) muestra la asignación.

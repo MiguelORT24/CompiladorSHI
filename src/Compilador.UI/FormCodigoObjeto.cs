@@ -128,7 +128,8 @@ public sealed class FormCodigoObjeto : Form
 
         try
         {
-            File.WriteAllText(dialogo.FileName, txtAsm.Text, System.Text.Encoding.UTF8);
+            // ASCII sin BOM: el BOM de UTF-8 al inicio del archivo puede confundir a TASM.
+            File.WriteAllText(dialogo.FileName, txtAsm.Text, System.Text.Encoding.ASCII);
 
             MessageBox.Show(this,
                 $"Archivo guardado correctamente en:\r\n{dialogo.FileName}",
